@@ -19,6 +19,15 @@
 <body>
 <header><h1>METER <i>MARK</i> route studio</h1><p>GPX in. Print-ready 3MF and a matching map out.</p><span class="ver">Version 2.1.0 · 29 Nov 2026</span></header>
 <main>
+<section class="stage">
+  <div class="wrap">
+    <div class="dimx" id="dx">180 mm</div><div></div>
+    <canvas id="cv" width="1000" height="722"></canvas>
+    <div class="dimy" id="dy">130 mm</div>
+  </div>
+  <div id="msg">Search for a race venue or load a GPX file.</div>
+  <dl id="stats"></dl>
+</section>
 <aside>
   <section>
     <label class="drop" id="drop"><input type="file" id="file" accept=".gpx,application/gpx+xml,text/xml">
@@ -68,15 +77,6 @@
   </section>
   <p class="note">Venue search uses OpenStreetMap Nominatim, one request per search. Maps load from the internet, so open this file while online. Credits: © OpenFreeMap, © OpenMapTiles, data © OpenStreetMap contributors; Satellite: Sentinel-2 cloudless by EOX (contains modified Copernicus Sentinel data). Keep them on any published design.</p>
 </aside>
-<section class="stage">
-  <div class="wrap">
-    <div class="dimx" id="dx">180 mm</div><div></div>
-    <canvas id="cv" width="1000" height="722"></canvas>
-    <div class="dimy" id="dy">130 mm</div>
-  </div>
-  <div id="msg">Search for a race venue or load a GPX file.</div>
-  <dl id="stats"></dl>
-</section>
 </main>
 <script is:inline src="/script.js"></script>
 </body>

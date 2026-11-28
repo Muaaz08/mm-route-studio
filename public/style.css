@@ -50,7 +50,7 @@ header p {
 }
 main {
   display: grid;
-  grid-template-columns: 330px 1fr;
+  grid-template-columns: 1fr 330px;
   gap: 24px;
   padding: 24px 28px;
   max-width: 1400px;
