@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "chatcmpl-tool-8cd36def858141e4",
+  "agent_id": "ses_ddb727e41ffep5G7KGHsfrFZcE",
+  "subagent_type": "explore",
+  "task_description": "Find credits in GPS map view",
+  "token_usage": {
+    "input_tokens": 18467,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 66048,
+    "output_tokens": 2275,
+    "api_call_count": 8
+  },
+  "started_at": "2026-11-29T05:16:23.288+05:30",
+  "completed_at": "2026-11-29T05:17:04.885695+05:30"
+}

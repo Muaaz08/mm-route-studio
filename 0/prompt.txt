@@ -1,0 +1,1 @@
+on the credits added to the gps map view - hide on the download files, show only on the render
