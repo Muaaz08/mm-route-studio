@@ -565,9 +565,7 @@ async function render(cv, pw, ph, o) {
       i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]);
     });
     x.stroke();
-    if (o.markers === false) {
-      /* no start/finish markers */
-    } else {
+    if (o.markers) {
       const mr = Math.max(lw * 1.5, 7),
         s = P(pts[0]),
         f = P(pts[pts.length - 1]);
@@ -686,6 +684,7 @@ function refresh(immediate) {
         style,
         route: true,
         overlay: $("ovl").checked,
+        markers: $("mk").checked,
         credits: true,
         token: my,
       });
@@ -973,7 +972,7 @@ dz.addEventListener(
   "drop",
   (e) => e.dataTransfer.files[0] && load(e.dataTransfer.files[0]),
 );
-["M", "LW", "RH", "dpi", "ovl", "gw"].forEach((id) =>
+["M", "LW", "RH", "dpi", "ovl", "mk", "gw"].forEach((id) =>
   $(id).addEventListener("input", () => refresh()),
 );
 $("fr").addEventListener("input", () => {
@@ -1043,13 +1042,13 @@ async function exportPng(o, tag, done) {
 }
 $("dlPng").onclick = () =>
   exportPng(
-    { style, route: $("rte").checked, overlay: false },
+    { style, route: $("rte").checked, overlay: false, markers: $("mk").checked },
     style,
     "Image saved.",
   );
 $("dlRoute").onclick = () =>
   exportPng(
-    { only: true, route: true, overlay: false },
+    { only: true, route: true, overlay: false, markers: $("mk").checked },
     "route_transparent",
     "Transparent route image saved, same size as the map image.",
   );
@@ -1060,7 +1059,7 @@ $("dlGrey").onclick = () =>
       route: true,
       overlay: false,
       color: $("gc").value,
-      markers: false,
+      markers: $("mk").checked,
     },
     style + "_greyroute",
     "Map with grey route saved.",
