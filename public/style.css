@@ -326,6 +326,27 @@ dd {
   font-size: 12px;
   color: var(--st);
 }
+.credits {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--st);
+}
+.credits summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ch);
+}
+.credits ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+.credits li {
+  margin-bottom: 4px;
+}
+.credits a {
+  color: inherit;
+  text-decoration: underline;
+}
 .srch {
   display: grid;
   grid-template-columns: 1fr auto;

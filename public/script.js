@@ -617,6 +617,23 @@ async function render(cv, pw, ph, o) {
     x.strokeText(t, ox, oy - rh / 2 - fs * 0.5);
     x.fillText(t, ox, oy - rh / 2 - fs * 0.5);
   }
+  if (o.credits && !o.only) {
+    const txt = S.vec
+      ? "© OpenFreeMap · © OpenMapTiles · Data © OpenStreetMap contributors"
+      : "Sentinel-2 cloudless © EOX · contains modified Copernicus Sentinel data";
+    const fs = Math.max(10, Math.round(pw / 110)),
+      pad = Math.round(fs * 0.5),
+      tx = pw - pad * 2,
+      by = ph - pad * 2;
+    x.font = `500 ${fs}px Inter,sans-serif`;
+    x.textAlign = "right";
+    x.textBaseline = "alphabetic";
+    const tw = x.measureText(txt).width;
+    x.fillStyle = "rgba(20,22,20,.72)";
+    x.fillRect(tx - tw - pad, by - fs - pad, tw + pad * 2, fs + pad * 2);
+    x.fillStyle = "#fff";
+    x.fillText(txt, tx, by);
+  }
   return true;
 }
 function stats() {
@@ -669,6 +686,7 @@ function refresh(immediate) {
         style,
         route: true,
         overlay: $("ovl").checked,
+        credits: true,
         token: my,
       });
     } catch (e) {
