@@ -1,0 +1,1 @@
+Add option to remove the start and end dot from the route. Add this as a option and set the default to be false and not show it by default
