@@ -1,0 +1,1 @@
+add the required license contribution to follow the standard of those open source tools such as OpenStreetMap,  OpenFreeMap, OpenMapTiles
