@@ -192,7 +192,8 @@ let taint = false,
   style = "light",
   token = 0,
   fails = 0,
-  name = "route";
+  name = "route",
+  pan = { x: 0, y: 0 };
 const cache = new Map();
 const num = (id) => Math.max(0, parseFloat($(id).value) || 0);
 const SIZE_KEY = "mm-route-studio.map-size";
@@ -451,6 +452,8 @@ function geom() {
       ah = Math.max(1, H - 2 * m);
     scale = Math.min(bw ? aw / bw : 1e9, bh ? ah / bh : 1e9);
   }
+  cx += pan.x;
+  cy += pan.y;
   const lat = Math.atan(Math.sinh(cy / R));
   return {
     W,
@@ -645,11 +648,11 @@ function stats() {
   $("dy").textContent = g.H + " mm";
 }
 let tm;
-function refresh() {
+function refresh(immediate) {
   if (!pts.length && !venue) return;
   stats();
   clearTimeout(tm);
-  tm = setTimeout(async () => {
+  const run = async () => {
     const g = geom(),
       my = ++token;
     $("msg").className = "";
@@ -674,12 +677,14 @@ function refresh() {
         ? `${fails} map tiles did not load. Check your internet connection, turn off any ad blocker, and open this file directly in your browser (not inside a preview pane).`
         : pts.length
           ? g.fit
-            ? "Map view matches the 3D route scale."
-            : "Venue view: route and 3MF are at true map scale."
-          : "Venue map loaded. Add a GPX to place the route on it.";
+            ? "Map view matches the 3D route scale. Drag to adjust."
+            : "Venue view: route and 3MF are at true map scale. Drag to adjust."
+          : "Venue map loaded. Add a GPX to place the route on it. Drag to adjust.";
       if (fails) $("msg").className = "err";
     }
-  }, 200);
+  };
+  if (immediate) return run();
+  tm = setTimeout(run, 200);
 }
 const PUB = typeof claude !== "undefined" && !!claude.use;
 let DL = null;
@@ -848,6 +853,7 @@ async function search() {
         y,
         name: p.display_name.split(",").slice(0, 2).join(",").trim(),
       };
+      pan = { x: 0, y: 0 };
       $("fr").value = "venue";
       if (!pts.length) name = venue.name.replace(/[^\w]+/g, "_");
       $("dlPng").disabled = false;
@@ -916,6 +922,7 @@ async function load(f) {
       $("dlGrey").disabled =
         false;
     venue = null;
+    pan = { x: 0, y: 0 };
     $("fr").value = "fit";
     refresh();
     detect();
@@ -942,9 +949,13 @@ dz.addEventListener(
   "drop",
   (e) => e.dataTransfer.files[0] && load(e.dataTransfer.files[0]),
 );
-["M", "LW", "RH", "dpi", "ovl", "gw", "fr"].forEach((id) =>
-  $(id).addEventListener("input", refresh),
+["M", "LW", "RH", "dpi", "ovl", "gw"].forEach((id) =>
+  $(id).addEventListener("input", () => refresh()),
 );
+$("fr").addEventListener("input", () => {
+  pan = { x: 0, y: 0 };
+  refresh();
+});
 $("preset").addEventListener("change", applySizePreset);
 $("savePreset").onclick = openPresetDialog;
 $("cpCancel").onclick = () => $("presetDialog").close();
@@ -1043,3 +1054,38 @@ $("dl3mf").onclick = async () => {
       (PUB ? " Rename the saved .zip to .3mf before slicing." : "");
 };
 restoreSize();
+
+$("resetPan").onclick = () => {
+  pan = { x: 0, y: 0 };
+  refresh();
+};
+
+(() => {
+  const cv = $("cv");
+  let drag = null;
+  cv.addEventListener("pointerdown", (e) => {
+    if (!pts.length && !venue) return;
+    drag = { x: e.clientX, y: e.clientY, pan: { ...pan } };
+    cv.classList.add("dragging");
+    cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const rect = cv.getBoundingClientRect();
+    const g = geom();
+    const sp = (cv.width / g.W) * g.scale;
+    const dx = ((e.clientX - drag.x) * cv.width) / rect.width;
+    const dy = ((e.clientY - drag.y) * cv.height) / rect.height;
+    pan = { x: drag.pan.x - dx / sp, y: drag.pan.y + dy / sp };
+    refresh(true);
+  });
+  const end = (e) => {
+    if (!drag) return;
+    drag = null;
+    cv.classList.remove("dragging");
+    if (e && cv.hasPointerCapture(e.pointerId))
+      cv.releasePointerCapture(e.pointerId);
+  };
+  cv.addEventListener("pointerup", end);
+  cv.addEventListener("pointercancel", end);
+})();

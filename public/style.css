@@ -227,6 +227,11 @@ canvas {
   display: block;
   border-radius: 4px;
   background: #e8e6df;
+  cursor: grab;
+  touch-action: none;
+}
+canvas.dragging {
+  cursor: grabbing;
 }
 dl {
   display: grid;
