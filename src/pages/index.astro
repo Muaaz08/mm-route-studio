@@ -1,16 +1,84 @@
 ---
 ---
 
+<!DOCTYPE html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+<head>
+<!-- Meter Mark route studio, version 2.1.0, 29 Nov 2026 -->
+<meta charset="utf-8">
+<meta name="version" content="2.1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meter Mark route studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><h1>METER <i>MARK</i> route studio</h1><p>GPX in. Print-ready 3MF and a matching map out.</p><span class="ver">Version 2.1.0 · 29 Nov 2026</span></header>
+<main>
+<aside>
+  <section>
+    <label class="drop" id="drop"><input type="file" id="file" accept=".gpx,application/gpx+xml,text/xml">
+      <b id="fname">Choose a GPX file</b><span>or drop your Strava export here</span></label>
+    <div id="det" class="note" style="margin-top:8px"></div>
+  </section>
+  <section>
+    <h2>Race venue</h2>
+    <div class="srch"><input type="text" id="q" placeholder="e.g. Cubbon Park, Bengaluru" style="font:inherit;padding:7px 9px;border:1px solid var(--bd);border-radius:6px"><button id="go">Find</button></div>
+    <ul id="res"></ul>
+    <div class="grid2">
+      <label class="f">Map framing<select id="fr"><option value="fit">Fit to route</option><option value="venue">Venue area</option></select></label>
+      <label class="f">Venue width (km)<input type="number" id="gw" value="5" min="0.2" step="0.5"></label>
+    </div>
+  </section>
+  <section>
+    <h2>Size and scale</h2>
+    <div class="grid2">
+      <label class="f">Map width (mm)<input type="number" id="W" value="180" min="30" step="1"></label>
+      <label class="f">Map height (mm)<input type="number" id="H" value="130" min="30" step="1"></label>
+      <label class="f">Margin (mm)<input type="number" id="M" value="12" min="0" step="1"></label>
+      <label class="f">Image resolution<select id="dpi"><option>150</option><option selected>300</option><option>600</option></select></label>
+      <label class="f">Route width (mm)<input type="number" id="LW" value="2" min="0.4" step="0.1"></label>
+      <label class="f">Route height (mm)<input type="number" id="RH" value="2" min="0.4" step="0.1"></label>
+    </div>
+  </section>
+  <section>
+    <h2>Map view</h2>
+    <div class="seg" id="styles">
+      <button data-s="light" aria-pressed="true">Light</button>
+      <button data-s="dark" aria-pressed="false">Dark</button>
+      <button data-s="blue" aria-pressed="false">Deep blue</button>
+      <button data-s="sat" aria-pressed="false">Satellite</button>
+      <button data-s="streets" aria-pressed="false">Streets</button>
+    </div>
+  </section>
+  <section>
+    <label class="chk"><input type="checkbox" id="ovl" checked> Show dimensions on preview</label>
+    <label class="chk"><input type="checkbox" id="rte" checked> Draw route on exported image</label>
+  </section>
+  <section class="btns">
+    <button class="btn" id="dlPng" disabled>Download map image (PNG)</button>
+    <button class="btn alt" id="dl3mf" disabled>Download 3D route (3MF)</button>
+    <button class="btn alt" id="dlRoute" disabled>Download route only, transparent (PNG)</button>
+    <button class="btn alt" id="dlGrey" disabled>Download map with grey route (PNG)</button>
+    <label class="chk" style="font-size:13px">Grey route colour <input type="color" id="gc" value="#C9C9C9"></label>
+  </section>
+  <p class="note">Venue search uses OpenStreetMap Nominatim, one request per search. Maps load from the internet, so open this file while online. Credits: © OpenFreeMap, © OpenMapTiles, data © OpenStreetMap contributors; Satellite: Sentinel-2 cloudless by EOX (contains modified Copernicus Sentinel data). Keep them on any published design.</p>
+</aside>
+<section class="stage">
+  <div class="wrap">
+    <div class="dimx" id="dx">180 mm</div><div></div>
+    <canvas id="cv" width="1000" height="722"></canvas>
+    <div class="dimy" id="dy">130 mm</div>
+  </div>
+  <div id="msg">Search for a race venue or load a GPX file.</div>
+  <dl id="stats"></dl>
+</section>
+</main>
+<script is:inline src="/script.js"></script>
+</body>
 </html>
+
