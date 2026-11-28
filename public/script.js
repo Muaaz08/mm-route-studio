@@ -596,10 +596,16 @@ async function render(cv, pw, ph, o) {
     const rw = g.rw * ppm,
       rh = g.rh * ppm,
       fs = Math.max(12, pw / 65);
+    const xs = pts.map((p) => p[0]),
+      ys = pts.map((p) => p[1]),
+      [ox, oy] = P([
+        (Math.min(...xs) + Math.max(...xs)) / 2,
+        (Math.min(...ys) + Math.max(...ys)) / 2,
+      ]);
     x.setLineDash([fs * 0.6, fs * 0.4]);
     x.lineWidth = Math.max(1.5, fs / 9);
     x.strokeStyle = "#F28C28";
-    x.strokeRect(pw / 2 - rw / 2, ph / 2 - rh / 2, rw, rh);
+    x.strokeRect(ox - rw / 2, oy - rh / 2, rw, rh);
     x.setLineDash([]);
     x.font = `600 ${fs}px Inter,sans-serif`;
     x.textAlign = "center";
@@ -608,8 +614,8 @@ async function render(cv, pw, ph, o) {
     x.strokeStyle = "rgba(255,255,255,.9)";
     x.fillStyle = "#222522";
     const t = `3D route ${g.rw.toFixed(1)} × ${g.rh.toFixed(1)} mm`;
-    x.strokeText(t, pw / 2, ph / 2 - rh / 2 - fs * 0.5);
-    x.fillText(t, pw / 2, ph / 2 - rh / 2 - fs * 0.5);
+    x.strokeText(t, ox, oy - rh / 2 - fs * 0.5);
+    x.fillText(t, ox, oy - rh / 2 - fs * 0.5);
   }
   return true;
 }
