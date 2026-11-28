@@ -733,6 +733,7 @@ $("go").onclick = search;
 $("q").addEventListener("keydown", (e) => e.key === "Enter" && search());
 async function load(f) {
   try {
+    if (!/\.gpx$/i.test(f.name)) throw new Error("Choose a .gpx file.");
     parseGpx(await f.text());
     name = (meta.name || f.name.replace(/\.gpx$/i, ""))
       .replace(/[^\w]+/g, "_")
