@@ -113,6 +113,7 @@ label.f {
   font-size: 13px;
 }
 input[type="number"],
+input[type="text"],
 select {
   font: inherit;
   padding: 7px 9px;
@@ -120,6 +121,10 @@ select {
   border-radius: 6px;
   background: #fff;
   width: 100%;
+}
+.preset-add {
+  width: 100%;
+  margin-top: 8px;
 }
 input:focus-visible,
 select:focus-visible,
@@ -244,6 +249,72 @@ dd {
   font-size: 13px;
 }
 #msg.err {
+  color: #b3261e;
+}
+.modal {
+  width: min(420px, calc(100% - 32px));
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  padding: 20px;
+  background: var(--iv);
+  color: var(--ch);
+}
+.modal::backdrop {
+  background: rgba(22, 25, 23, 0.6);
+}
+.modal form {
+  margin: 0;
+}
+.modal h2 {
+  margin: 0 0 12px;
+}
+.modal h3 {
+  margin: 12px 0 6px;
+  font-size: 13px;
+}
+.preset-list {
+  max-height: 140px;
+  overflow-y: auto;
+  border-top: 1px solid var(--bd);
+}
+.preset-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--bd);
+  font-size: 13px;
+}
+.preset-row span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.del-preset {
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+  background: #fff;
+  color: #b3261e;
+  cursor: pointer;
+  font: inherit;
+}
+.del-preset:hover {
+  background: #f6e6e3;
+}
+.modal .grid2 {
+  margin: 12px 0;
+}
+.modal-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+#cpMsg {
+  min-height: 18px;
+}
+#cpMsg.err {
   color: #b3261e;
 }
 .note {

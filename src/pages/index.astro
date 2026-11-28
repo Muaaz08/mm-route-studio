@@ -21,9 +21,9 @@
 <main>
 <section class="stage">
   <div class="wrap">
-    <div class="dimx" id="dx">180 mm</div><div></div>
-    <canvas id="cv" width="1000" height="722"></canvas>
-    <div class="dimy" id="dy">130 mm</div>
+    <div class="dimx" id="dx">297 mm</div><div></div>
+    <canvas id="cv" width="1000" height="707"></canvas>
+    <div class="dimy" id="dy">210 mm</div>
   </div>
   <div id="msg">Search for a race venue or load a GPX file.</div>
   <dl id="stats"></dl>
@@ -45,9 +45,14 @@
   </section>
   <section>
     <h2>Size and scale</h2>
+    <label class="f">Map size preset<select id="preset">
+      <option value="a4-landscape" selected>A4 landscape (297 × 210 mm)</option>
+      <option value="a4-portrait">A4 portrait (210 × 297 mm)</option>
+    </select></label>
+    <button type="button" class="btn alt preset-add" id="savePreset">Create / save / delete custom presets…</button>
+    <input type="hidden" id="W" value="297">
+    <input type="hidden" id="H" value="210">
     <div class="grid2">
-      <label class="f">Map width (mm)<input type="number" id="W" value="180" min="30" step="1"></label>
-      <label class="f">Map height (mm)<input type="number" id="H" value="130" min="30" step="1"></label>
       <label class="f">Margin (mm)<input type="number" id="M" value="12" min="0" step="1"></label>
       <label class="f">Image resolution<select id="dpi"><option>150</option><option selected>300</option><option>600</option></select></label>
       <label class="f">Route width (mm)<input type="number" id="LW" value="2" min="0.4" step="0.1"></label>
@@ -78,6 +83,24 @@
   <p class="note">Venue search uses OpenStreetMap Nominatim, one request per search. Maps load from the internet, so open this file while online. Credits: © OpenFreeMap, © OpenMapTiles, data © OpenStreetMap contributors; Satellite: Sentinel-2 cloudless by EOX (contains modified Copernicus Sentinel data). Keep them on any published design.</p>
 </aside>
 </main>
+<dialog id="presetDialog" class="modal">
+  <form id="cpForm">
+    <h2>Custom map size presets</h2>
+    <p class="note">Choose a saved size from the dropdown. Use this dialog to add, update or delete custom presets.</p>
+    <label class="f">Preset name<input type="text" id="cpName" maxlength="40" placeholder="e.g. A5 landscape" required></label>
+    <div class="grid2">
+      <label class="f">Width (mm)<input type="number" id="cpW" min="30" step="1" required></label>
+      <label class="f">Height (mm)<input type="number" id="cpH" min="30" step="1" required></label>
+    </div>
+    <p class="note" id="cpMsg"></p>
+    <h3>Saved presets</h3>
+    <div id="cpList" class="preset-list"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn alt" id="cpCancel">Cancel</button>
+      <button type="submit" class="btn">Save preset</button>
+    </div>
+  </form>
+</dialog>
 <script is:inline src="/script.js"></script>
 </body>
 </html>

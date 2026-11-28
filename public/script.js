@@ -195,6 +195,177 @@ let taint = false,
   name = "route";
 const cache = new Map();
 const num = (id) => Math.max(0, parseFloat($(id).value) || 0);
+const SIZE_KEY = "mm-route-studio.map-size";
+const CUSTOM_KEY = "mm-route-studio.custom-presets";
+const SIZES = {
+  "a4-landscape": [297, 210],
+  "a4-portrait": [210, 297],
+};
+function customPresets() {
+  try {
+    const v = JSON.parse(localStorage.getItem(CUSTOM_KEY));
+    if (!Array.isArray(v)) return [];
+    return v
+      .filter(
+        (c) =>
+          c &&
+          c.id &&
+          c.id !== "custom" &&
+          !SIZES[c.id] &&
+          c.name &&
+          +c.W > 0 &&
+          +c.H > 0,
+      )
+      .map((c) => ({
+        id: String(c.id),
+        name: String(c.name),
+        W: +c.W,
+        H: +c.H,
+      }));
+  } catch {
+    return [];
+  }
+}
+function saveCustomPresets(list) {
+  try {
+    localStorage.setItem(CUSTOM_KEY, JSON.stringify(list));
+  } catch {}
+}
+function sizeDimensions(id) {
+  if (SIZES[id]) return SIZES[id];
+  const c = customPresets().find((x) => x.id === id);
+  return c ? [c.W, c.H] : null;
+}
+function renderPresetOptions(selected) {
+  const p = $("preset");
+  const keep = selected || p.value;
+  p.replaceChildren();
+  for (const [value, label] of [
+    ["a4-landscape", "A4 landscape (297 × 210 mm)"],
+    ["a4-portrait", "A4 portrait (210 × 297 mm)"],
+  ])
+    p.add(new Option(label, value));
+  for (const c of customPresets())
+    p.add(new Option(`${c.name} (${c.W} × ${c.H} mm)`, c.id));
+  p.value = [...p.options].some((o) => o.value === keep)
+    ? keep
+    : "a4-landscape";
+}
+function renderPresetList() {
+  const list = $("cpList");
+  const presets = customPresets();
+  list.replaceChildren();
+  if (!presets.length) {
+    const empty = document.createElement("p");
+    empty.className = "note";
+    empty.textContent = "No saved custom presets yet.";
+    list.append(empty);
+    return;
+  }
+  for (const c of presets) {
+    const row = document.createElement("div");
+    row.className = "preset-row";
+    const label = document.createElement("span");
+    label.textContent = `${c.name} (${c.W} × ${c.H} mm)`;
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "del-preset";
+    del.dataset.id = c.id;
+    del.textContent = "Delete";
+    row.append(label, del);
+    list.append(row);
+  }
+}
+function deleteCustomPreset(id) {
+  const active = $("preset").value === id;
+  saveCustomPresets(customPresets().filter((c) => c.id !== id));
+  renderPresetOptions(active ? "a4-landscape" : $("preset").value);
+  if (active) applySizePreset();
+  renderPresetList();
+}
+function saveSize() {
+  try {
+    localStorage.setItem(
+      SIZE_KEY,
+      JSON.stringify({ preset: $("preset").value, W: num("W"), H: num("H") }),
+    );
+  } catch {}
+}
+function syncSizeLabels() {
+  $("dx").textContent = num("W") + " mm";
+  $("dy").textContent = num("H") + " mm";
+}
+function applySizePreset() {
+  const d = sizeDimensions($("preset").value) || SIZES["a4-landscape"];
+  $("W").value = d[0];
+  $("H").value = d[1];
+  syncSizeLabels();
+  saveSize();
+  refresh();
+}
+function restoreSize() {
+  renderPresetOptions();
+  renderPresetList();
+  try {
+    const s = JSON.parse(localStorage.getItem(SIZE_KEY));
+    if (!s) return;
+    const d = sizeDimensions(s.preset);
+    if (d) {
+      $("preset").value = s.preset;
+      $("W").value = d[0];
+      $("H").value = d[1];
+    } else if (s.preset === "custom") {
+      const match = customPresets().find(
+        (c) => c.W === +s.W && c.H === +s.H,
+      );
+      if (!match) return;
+      $("preset").value = match.id;
+      $("W").value = match.W;
+      $("H").value = match.H;
+    } else return;
+    syncSizeLabels();
+  } catch {}
+}
+function openPresetDialog() {
+  renderPresetList();
+  $("cpName").value = "";
+  $("cpW").value = $("W").value;
+  $("cpH").value = $("H").value;
+  $("cpMsg").textContent = "";
+  $("cpMsg").classList.remove("err");
+  $("presetDialog").showModal();
+  $("cpName").focus();
+}
+function saveCustomPreset() {
+  const msg = $("cpMsg");
+  const label = $("cpName").value.trim();
+  const w = num("cpW"),
+    h = num("cpH");
+  if (!label || !w || !h) {
+    msg.textContent = "Enter a name, width and height.";
+    msg.classList.add("err");
+    return;
+  }
+  const list = customPresets();
+  const old = list.find((c) => c.name.toLowerCase() === label.toLowerCase());
+  const c = {
+    id: old ? old.id : `custom-${Date.now().toString(36)}`,
+    name: label,
+    W: w,
+    H: h,
+  };
+  if (old) Object.assign(old, c);
+  else list.push(c);
+  saveCustomPresets(list);
+  renderPresetOptions(c.id);
+  renderPresetList();
+  $("W").value = w;
+  $("H").value = h;
+  syncSizeLabels();
+  saveSize();
+  refresh();
+  $("presetDialog").close();
+}
 const proj = (la, lo) => [
   (R * lo * Math.PI) / 180,
   R * Math.log(Math.tan(Math.PI / 4 + (la * Math.PI) / 360)),
@@ -771,8 +942,25 @@ dz.addEventListener(
   "drop",
   (e) => e.dataTransfer.files[0] && load(e.dataTransfer.files[0]),
 );
-["W", "H", "M", "LW", "RH", "dpi", "ovl", "gw", "fr"].forEach((id) =>
+["M", "LW", "RH", "dpi", "ovl", "gw", "fr"].forEach((id) =>
   $(id).addEventListener("input", refresh),
+);
+$("preset").addEventListener("change", applySizePreset);
+$("savePreset").onclick = openPresetDialog;
+$("cpCancel").onclick = () => $("presetDialog").close();
+$("cpForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  saveCustomPreset();
+});
+$("cpList").addEventListener("click", (e) => {
+  const b = e.target.closest(".del-preset");
+  if (b) deleteCustomPreset(b.dataset.id);
+});
+["cpName", "cpW", "cpH"].forEach((id) =>
+  $(id).addEventListener("input", () => {
+    $("cpMsg").textContent = "";
+    $("cpMsg").classList.remove("err");
+  }),
 );
 $("styles").onclick = (e) => {
   const b = e.target.closest("button");
@@ -854,3 +1042,4 @@ $("dl3mf").onclick = async () => {
       `3MF saved: ${r.n.toLocaleString()} path points, ${r.tris.toLocaleString()} triangles, ${g.rw.toFixed(1)} × ${g.rh.toFixed(1)} × ${num("RH")} mm.` +
       (PUB ? " Rename the saved .zip to .3mf before slicing." : "");
 };
+restoreSize();
