@@ -38,6 +38,16 @@ uv run --directory backend pytest -q
 npm run build
 ```
 
+## Benchmark
+
+Compare local rembg models on generated images with exact masks:
+
+```sh
+uv run --directory backend python benchmarks/run.py
+```
+
+`metrics.csv`, `report.md`, and `contact-sheet.png` are written to `benchmark-output/`. Use `--models ...` to select models or `--images DIR --masks DIR` to supply your own data. The first run downloads each selected model.
+
 The `/api` proxy is a dev-server feature. For production, serve `dist/` behind a reverse proxy that forwards `/api` to the Python backend.
 
 See https://docs.astro.build for Astro documentation.
