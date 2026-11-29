@@ -780,10 +780,17 @@ function build3mf() {
     (p[0] - g.cx) * g.scale + g.W / 2,
     (p[1] - g.cy) * g.scale + g.H / 2,
   ]);
-  q = q.filter(
-    (p, i) => !i || Math.hypot(p[0] - q[i - 1][0], p[1] - q[i - 1][1]) > 0.1,
-  );
-  q = simplify(q, 0.04);
+  const thin = [q[0]];
+  for (let i = 1; i < q.length; i++) {
+    const p = q[i],
+      last = thin[thin.length - 1];
+    if (Math.hypot(p[0] - last[0], p[1] - last[1]) > 0.1) thin.push(p);
+  }
+  const end = q[q.length - 1],
+    last = thin[thin.length - 1];
+  if (last !== end && Math.hypot(end[0] - last[0], end[1] - last[1]) > 1e-9)
+    thin.push(end);
+  q = simplify(thin, 0.04);
   const hw = num("LW") / 2,
     h = num("RH"),
     V = [],
