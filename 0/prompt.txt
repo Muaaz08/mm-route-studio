@@ -1,0 +1,1 @@
+Add tbe resolution on the satelite view of gps map view
