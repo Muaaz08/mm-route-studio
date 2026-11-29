@@ -11,7 +11,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "backend": "uv run --directory backend uvicorn app.main:app --reload --port 8001"
+    "backend": "uv run --directory backend uvicorn app.main:app --reload --port 8001",
+    "benchmark": "uv run --directory backend python benchmarks/run.py"
   },
   "dependencies": {
     "astro": "^7.4.13"
