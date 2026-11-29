@@ -1,0 +1,65 @@
+{
+  "cli_version": "0.13.5",
+  "checkpoint_id": "01M8K7F5KA48JVNBBWVS65AVV0",
+  "strategy": "manual-commit",
+  "branch": "feature/tools-backend",
+  "checkpoints_count": 3,
+  "files_touched": [
+    ".gitignore",
+    "AGENTS.md",
+    "README.md",
+    "astro.config.mjs",
+    "backend/.python-version",
+    "backend/app/__init__.py",
+    "backend/app/main.py",
+    "backend/app/routers/__init__.py",
+    "backend/app/routers/background_removal.py",
+    "backend/app/services/__init__.py",
+    "backend/app/services/background_removal.py",
+    "backend/pyproject.toml",
+    "backend/tests/test_background_removal.py",
+    "backend/uv.lock",
+    "package.json",
+    "public/style.css",
+    "public/tool-panel.js",
+    "shared/PLAN.md",
+    "src/pages/index.astro"
+  ],
+  "sessions": [
+    {
+      "metadata": "/0/metadata.json",
+      "transcript": "/0/full.jsonl",
+      "compact_transcript": "/0/transcript.jsonl",
+      "content_hash": "/0/content_hash.txt",
+      "prompt": "/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 260973,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 3140352,
+    "output_tokens": 39098,
+    "api_call_count": 61,
+    "subagent_tokens": {
+      "input_tokens": 34602,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 130304,
+      "output_tokens": 5073,
+      "api_call_count": 8
+    }
+  },
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  }
+}
