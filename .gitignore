@@ -5,6 +5,15 @@ dist/
 
 # dependencies
 node_modules/
+backend/.venv/
+
+# python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# benchmark output
+benchmark-output/
 
 # logs
 npm-debug.log*
