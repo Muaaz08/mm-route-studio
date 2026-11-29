@@ -24,14 +24,20 @@ For a pip-based backend install, use `python -m pip install -r backend/requireme
 
 ## Development
 
-Run both servers in separate terminals:
+Run both servers with one command:
+
+```sh
+npm run dev:all   # Astro on http://localhost:4321, FastAPI on http://127.0.0.1:8000
+```
+
+Or run them in separate terminals:
 
 ```sh
 npm run backend   # FastAPI on http://127.0.0.1:8000
 npm run dev       # Astro on http://localhost:4321, proxies /api
 ```
 
-Open http://localhost:4321. The first background removal downloads the U2Net model (~176 MB) to `~/.u2net`.
+Press Ctrl-C to stop both servers started by `npm run dev:all`. Open http://localhost:4321. The first background removal downloads the U2Net model (~176 MB) to `~/.u2net`.
 
 ## Tests and build
 
