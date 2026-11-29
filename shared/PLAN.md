@@ -6,7 +6,7 @@
 - Add `backend/app/main.py` with `GET /api/health` and `POST /api/remove-background`: multipart file validation via Pillow, size limit, structured JSON errors, lazy cached `rembg.new_session("u2net")`, `run_in_threadpool`, PNG `Response` with download filename. First run downloads U2Net (~176 MB) to `~/.u2net`.
 - Organize `app/routers/` and `app/services/` so future tools can be added cleanly.
 - Add `backend/tests/` with TestClient tests; monkeypatch rembg so no model download is needed.
-- Add `"backend": "uv run --directory backend uvicorn app.main:app --reload --port 8000"` to `package.json`.
+- Add `"backend": "uv run --directory backend uvicorn app.main:app --reload --port 8001"` to `package.json`.
 - Ignore `.venv/`, `__pycache__/`, `.pytest_cache/`; document startup in `README.md` and `AGENTS.md`.
 
 ## 2. Studio UI
@@ -18,6 +18,6 @@
 
 ## 3. Integration and verification
 
-- `astro.config.mjs`: `vite.server.proxy` maps `/api` to `http://127.0.0.1:8000` in dev. Production static builds would need an external reverse proxy (out of scope).
+- `astro.config.mjs`: `vite.server.proxy` maps `/api` to `http://127.0.0.1:8001` in dev. Production static builds would need an external reverse proxy (out of scope).
 - Verify: `uv sync && uv run pytest`, start backend and `astro dev --background`, check `/api/health`, browser-test rail collapse/expand, tool switch, and transparent PNG download, then `npm run build`.
 - Do not commit unless requested.

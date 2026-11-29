@@ -27,13 +27,13 @@ For a pip-based backend install, use `python -m pip install -r backend/requireme
 Run both servers with one command:
 
 ```sh
-npm run dev:all   # Astro on http://localhost:4321, FastAPI on http://127.0.0.1:8000
+npm run dev:all   # Astro on http://localhost:4321, FastAPI on http://127.0.0.1:8001
 ```
 
 Or run them in separate terminals:
 
 ```sh
-npm run backend   # FastAPI on http://127.0.0.1:8000
+npm run backend   # FastAPI on http://127.0.0.1:8001
 npm run dev       # Astro on http://localhost:4321, proxies /api
 ```
 
