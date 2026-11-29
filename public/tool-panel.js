@@ -121,6 +121,7 @@
     clearResult();
     sourceUrl = URL.createObjectURL(file);
     show(sourceUrl);
+    wrap.classList.add("busy");
     const form = new FormData();
     form.append("file", file, file.name);
     try {
@@ -148,6 +149,7 @@
     } finally {
       busy = false;
       input.disabled = false;
+      wrap.classList.remove("busy");
     }
   }
 
