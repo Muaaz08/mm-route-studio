@@ -1,0 +1,1 @@
+add one command to spin up both fronted and backend
