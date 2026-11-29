@@ -1,0 +1,49 @@
+{
+  "cli_version": "0.13.5",
+  "checkpoint_id": "01M8KC9HA0C6G26QEVE4P3YH88",
+  "session_id": "ses_dd93d1e80ffelm87YgDkMuDS4S",
+  "strategy": "manual-commit",
+  "created_at": "2026-11-29T10:05:59.93354Z",
+  "branch": "main",
+  "checkpoints_count": 1,
+  "save_step_count": 1,
+  "files_touched": [
+    "backend/app/main.py",
+    "backend/tests/test_background_removal.py"
+  ],
+  "agent": "OpenCode",
+  "model": "big-pickle",
+  "turn_id": "2db52fcf5c9d",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 25783,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 100352,
+    "output_tokens": 2120,
+    "api_call_count": 12
+  },
+  "session_token_usage": {
+    "input_tokens": 25783,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 100352,
+    "output_tokens": 2120,
+    "api_call_count": 12
+  },
+  "redaction": {
+    "replacements": 2,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 2,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 1
+  }
+}
