@@ -1,43 +1,43 @@
-# Astro Starter Kit: Minimal
+# Meter Mark route studio
 
-```sh
-npm create astro@latest -- --template minimal
-```
+Astro studio with two tools: `gpx23dRoute` (browser-only GPX-to-3D route workflow) and `backgroundRemoval` (Python/rembg API). New tools can be added to the left tool rail and to the backend routers.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
-
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
+## Project structure
 
 ```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
+.
+├── public/                 # style.css, script.js, tool-panel.js
+├── src/pages/index.astro   # studio page
+├── backend/                # uv-managed FastAPI tools API
+├── shared/PLAN.md          # implementation plan
 └── package.json
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Setup
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+```sh
+npm install
+cd backend && uv sync && cd ..
+```
 
-Any static assets, like images, can be placed in the `public/` directory.
+## Development
 
-## 🧞 Commands
+Run both servers in separate terminals:
 
-All commands are run from the root of the project, from a terminal:
+```sh
+npm run backend   # FastAPI on http://127.0.0.1:8000
+npm run dev       # Astro on http://localhost:4321, proxies /api
+```
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+Open http://localhost:4321. The first background removal downloads the U2Net model (~176 MB) to `~/.u2net`.
 
-## 👀 Want to learn more?
+## Tests and build
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+```sh
+uv run --directory backend pytest -q
+npm run build
+```
+
+The `/api` proxy is a dev-server feature. For production, serve `dist/` behind a reverse proxy that forwards `/api` to the Python backend.
+
+See https://docs.astro.build for Astro documentation.
