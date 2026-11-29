@@ -20,6 +20,8 @@ npm install
 cd backend && uv sync && cd ..
 ```
 
+For a pip-based backend install, use `python -m pip install -r backend/requirements.txt` instead of `uv sync`.
+
 ## Development
 
 Run both servers in separate terminals:
