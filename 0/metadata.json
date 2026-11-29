@@ -1,0 +1,58 @@
+{
+  "cli_version": "0.13.5",
+  "checkpoint_id": "01M8K7Q16HQ8WN7D6C9NWK3VZC",
+  "session_id": "ses_dd9a1d046ffevsU9d4iYBF0xom",
+  "strategy": "manual-commit",
+  "created_at": "2026-11-29T08:46:00.38554Z",
+  "branch": "feature/tools-backend",
+  "checkpoints_count": 2,
+  "save_step_count": 1,
+  "files_touched": [
+    "public/style.css",
+    "public/tool-panel.js"
+  ],
+  "agent": "OpenCode",
+  "model": "big-pickle",
+  "turn_id": "fae6e6b236e8",
+  "checkpoint_transcript_start": 67,
+  "transcript_lines_at_start": 67,
+  "compact_transcript_start": 67,
+  "token_usage": {
+    "input_tokens": 24005,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 1302272,
+    "output_tokens": 5211,
+    "api_call_count": 15
+  },
+  "session_token_usage": {
+    "input_tokens": 284978,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 4442624,
+    "output_tokens": 44309,
+    "api_call_count": 76,
+    "subagent_tokens": {
+      "input_tokens": 34602,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 130304,
+      "output_tokens": 5073,
+      "api_call_count": 8
+    }
+  },
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 5
+  }
+}
