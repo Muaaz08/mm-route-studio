@@ -8,11 +8,14 @@ const STY = {
   streets: { vec: 1, base: "liberty" },
   sat: {
     u: (z, x, y) =>
-      ["2021", "2020"].map(
-        (v) =>
-          `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-${v}_3857/default/g/${z}/${y}/${x}.jpg`,
-      ),
-    max: 13,
+      [
+        `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`,
+        ...["2025", "2024", "2023", "2022", "2021", "2020"].map(
+          (v) =>
+            `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-${v}_3857/default/g/${z}/${y}/${x}.jpg`,
+        ),
+      ],
+    max: 19,
   },
 };
 const PAL = {
@@ -523,7 +526,7 @@ async function render(cv, pw, ph, o) {
       xb = g.cx + pw / 2 / sp,
       ya = g.cy - ph / 2 / sp,
       yb = g.cy + ph / 2 / sp;
-    let z = Math.max(2, Math.min(S.max, Math.ceil(Math.log2((sp * C) / 256)))),
+    let z = S.max,
       r;
     for (; ; z--) {
       const n = 2 ** z,
@@ -618,7 +621,7 @@ async function render(cv, pw, ph, o) {
   if (o.credits && !o.only) {
     const txt = S.vec
       ? "© OpenFreeMap · © OpenMapTiles · Data © OpenStreetMap contributors"
-      : "Sentinel-2 cloudless © EOX · contains modified Copernicus Sentinel data";
+      : "Source: Esri, Vantor, Earthstar Geographics, GIS User Community · Sentinel-2 © EOX";
     const fs = Math.max(10, Math.round(pw / 110)),
       pad = Math.round(fs * 0.5),
       tx = pw - pad * 2,
@@ -1042,7 +1045,13 @@ async function exportPng(o, tag, done) {
 }
 $("dlPng").onclick = () =>
   exportPng(
-    { style, route: $("rte").checked, overlay: false, markers: $("mk").checked },
+    {
+      style,
+      route: $("rte").checked,
+      overlay: false,
+      markers: $("mk").checked,
+      credits: true,
+    },
     style,
     "Image saved.",
   );
@@ -1060,6 +1069,7 @@ $("dlGrey").onclick = () =>
       overlay: false,
       color: $("gc").value,
       markers: $("mk").checked,
+      credits: true,
     },
     style + "_greyroute",
     "Map with grey route saved.",
