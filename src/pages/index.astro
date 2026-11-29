@@ -1,173 +1,594 @@
 ---
 ---
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<!-- Meter Mark route studio, version 2.1.0, 29 Nov 2026 -->
-<meta charset="utf-8">
-<meta name="version" content="2.1.0">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Meter Mark route studio</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<link rel="stylesheet" href="/style.css">
-</head>
-<body>
-<header><h1>METER <i>MARK</i> route studio</h1><p>GPX in. Print-ready 3MF and a matching map out.</p><span class="ver">Version 2.1.0 · 29 Nov 2026</span></header>
-<div class="app-shell">
-<nav class="tool-rail" id="toolRail" aria-label="Studio tools">
-  <button class="rail-toggle" id="railToggle" type="button" aria-expanded="false" aria-label="Expand tools" title="Expand tools">
-    <span class="rail-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
-    <span class="rail-label">Tools</span>
-  </button>
-  <button class="rail-tool" type="button" data-tool="gpx23dRoute" aria-current="page" title="gpx23dRoute">
-    <span class="rail-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M6 16V10a4 4 0 0 1 4-4h6"/></svg></span>
-    <span class="rail-label">gpx23dRoute</span>
-  </button>
-  <button class="rail-tool" type="button" data-tool="backgroundRemoval" title="Background removal">
-    <span class="rail-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6M16 3h5v5"/></svg></span>
-    <span class="rail-label">Background removal</span>
-  </button>
-</nav>
-<main id="studioMain">
-<div class="tool-view" data-tool-view="gpx23dRoute">
-<section class="stage">
-  <div class="wrap">
-    <div class="dimx" id="dx">297 mm</div><div></div>
-    <canvas id="cv" width="1000" height="707"></canvas>
-    <div class="dimy" id="dy">210 mm</div>
-  </div>
-  <div id="msg">Search for a race venue or load a GPX file. Drag the map to adjust the print area.</div>
-  <button class="btn alt" id="resetPan" type="button" style="margin-top:8px">Reset map position</button>
-  <dl id="stats"></dl>
-</section>
-<aside>
-  <section>
-    <label class="drop" id="drop"><input type="file" id="file" accept=".gpx">
-      <b id="fname">Choose a GPX file</b><span>or drop your Strava export here</span></label>
-    <div id="det" class="note" style="margin-top:8px"></div>
-  </section>
-  <section>
-    <h2>Race venue</h2>
-    <div class="srch"><input type="text" id="q" placeholder="e.g. Cubbon Park, Bengaluru" style="font:inherit;padding:7px 9px;border:1px solid var(--bd);border-radius:6px"><button id="go">Find</button></div>
-    <ul id="res"></ul>
-    <div class="grid2">
-      <label class="f">Map framing<select id="fr"><option value="fit">Fit to route</option><option value="venue">Venue area</option></select></label>
-      <label class="f">Venue width (km)<input type="number" id="gw" value="5" min="0.2" step="0.5"></label>
-    </div>
-  </section>
-  <section>
-    <h2>Size and scale</h2>
-    <label class="f">Map size preset<select id="preset">
-      <option value="a4-landscape" selected>A4 landscape (297 × 210 mm)</option>
-      <option value="a4-portrait">A4 portrait (210 × 297 mm)</option>
-    </select></label>
-    <button type="button" class="btn alt preset-add" id="savePreset">Create / save / delete custom presets…</button>
-    <input type="hidden" id="W" value="297">
-    <input type="hidden" id="H" value="210">
-    <div class="grid2">
-      <label class="f">Margin (mm)<input type="number" id="M" value="12" min="0" step="1"></label>
-      <label class="f">Image resolution<select id="dpi"><option>150</option><option selected>300</option><option>600</option></select></label>
-      <label class="f">Route width (mm)<input type="number" id="LW" value="2" min="0.4" step="0.1"></label>
-      <label class="f">Route height (mm)<input type="number" id="RH" value="2" min="0.4" step="0.1"></label>
-    </div>
-  </section>
-  <section>
-    <h2>Map view</h2>
-    <div class="seg" id="styles">
-      <button data-s="light" aria-pressed="true">Light</button>
-      <button data-s="dark" aria-pressed="false">Dark</button>
-      <button data-s="blue" aria-pressed="false">Deep blue</button>
-      <button data-s="sat" aria-pressed="false">Satellite</button>
-      <button data-s="streets" aria-pressed="false">Streets</button>
-    </div>
-  </section>
-  <section>
-    <label class="chk"><input type="checkbox" id="ovl" checked> Show dimensions on preview</label>
-    <label class="chk"><input type="checkbox" id="rte" checked> Draw route on exported image</label>
-    <label class="chk"><input type="checkbox" id="mk"> Show start/end dots on route</label>
-  </section>
-  <section class="btns">
-    <button class="btn" id="dlPng" disabled>Download map image (PNG)</button>
-    <button class="btn alt" id="dl3mf" disabled>Download 3D route (3MF)</button>
-    <button class="btn alt" id="dlRoute" disabled>Download route only, transparent (PNG)</button>
-    <button class="btn alt" id="dlGrey" disabled>Download map with grey route (PNG)</button>
-    <label class="chk" style="font-size:13px">Grey route colour <input type="color" id="gc" value="#C9C9C9"></label>
-  </section>
-  <p class="note">Venue search uses OpenStreetMap Nominatim, one request per search. Maps load from the internet, so open this file while online. Attribution is included in the map preview and exported map images; keep it visible on any published design.</p>
-  <details class="credits">
-    <summary>Credits &amp; licenses</summary>
-    <ul>
-      <li><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> (MIT) — map tiles and styles.</li>
-      <li><a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> — map schema.</li>
-      <li>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, available under the Open Database License (ODbL).</li>
-      <li><a href="https://maplibre.org/" target="_blank" rel="noopener">MapLibre GL JS</a> (BSD-3-Clause) — map rendering.</li>
-      <li><a href="https://stuk.github.io/jszip/" target="_blank" rel="noopener">JSZip</a> (MIT or GPLv3) — 3MF packaging.</li>
-      <li>Satellite: <a href="https://goto.arcgisonline.com/maps/World_Imagery" target="_blank" rel="noopener">Esri World Imagery</a> — Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community. Fallback: <a href="https://s2maps.eu/" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX (CC BY 4.0), contains modified Copernicus Sentinel data.</li>
-      <li>Geocoding: <a href="https://nominatim.org/" target="_blank" rel="noopener">Nominatim</a> using OpenStreetMap data.</li>
-    </ul>
-  </details>
-</aside>
-</div>
-<div class="tool-view" data-tool-view="backgroundRemoval" hidden>
-<section class="stage" id="bgStage">
-  <label class="drop" id="bgDrop"><input type="file" id="bgFile" accept="image/*">
-    <b id="bgFname">Choose an image</b><span>PNG, JPEG or WebP · up to 20 MB</span></label>
-  <div class="bg-preview checker" id="bgPreviewWrap" hidden><img id="bgPreview" alt="Background removal preview"></div>
-  <div class="bg-msg" id="bgMsg">Choose an image to remove its background.</div>
-  <button class="btn" id="bgDownload" type="button" disabled>Download transparent PNG</button>
-</section>
-<aside>
-  <section>
-    <h2>Background removal</h2>
-    <p class="note">The Python backend removes the background with U2Net and returns a transparent PNG. The first request downloads the model (~176 MB).</p>
-  </section>
-  <section>
-    <h2>Output</h2>
-    <p class="note">The checkerboard shows transparency. Download saves the full-resolution result.</p>
-  </section>
-  <details class="credits">
-    <summary>Credits &amp; licenses</summary>
-    <ul>
-      <li><a href="https://github.com/danielgatis/rembg" target="_blank" rel="noopener">rembg</a> (MIT) — background removal library and model runner.</li>
-      <li><a href="https://github.com/xuebinqin/U-2-Net" target="_blank" rel="noopener">U2-Net</a> (Apache-2.0) — model weights by Xuebin Qin et al., downloaded on first use.</li>
-      <li><a href="https://onnxruntime.ai" target="_blank" rel="noopener">ONNX Runtime</a> (MIT) — local model inference.</li>
-      <li><a href="https://python-pillow.github.io" target="_blank" rel="noopener">Pillow</a> (MIT-CMU) — image decoding and PNG encoding.</li>
-      <li><a href="https://numpy.org" target="_blank" rel="noopener">NumPy</a> (BSD-3-Clause and bundled component licenses) — array processing.</li>
-      <li><a href="https://scikit-image.org" target="_blank" rel="noopener">scikit-image</a> (BSD-3-Clause) — image processing helpers.</li>
-      <li><a href="https://pymatting.github.io" target="_blank" rel="noopener">PyMatting</a> (MIT) — alpha matting helpers.</li>
-      <li><a href="https://github.com/opencv/opencv-python" target="_blank" rel="noopener">OpenCV Python</a> (Apache-2.0) — image operations.</li>
-      <li><a href="https://github.com/fastapi/fastapi" target="_blank" rel="noopener">FastAPI</a> (MIT), <a href="https://uvicorn.dev" target="_blank" rel="noopener">Uvicorn</a> (BSD-3-Clause) and <a href="https://github.com/Kludex/python-multipart" target="_blank" rel="noopener">python-multipart</a> (Apache-2.0) — API server and upload handling.</li>
-    </ul>
-  </details>
-</aside>
-</div>
-</main>
-</div>
-<dialog id="presetDialog" class="modal">
-  <form id="cpForm">
-    <h2>Custom map size presets</h2>
-    <p class="note">Choose a saved size from the dropdown. Use this dialog to add, update or delete custom presets.</p>
-    <label class="f">Preset name<input type="text" id="cpName" maxlength="40" placeholder="e.g. A5 landscape" required></label>
-    <div class="grid2">
-      <label class="f">Width (mm)<input type="number" id="cpW" min="30" step="1" required></label>
-      <label class="f">Height (mm)<input type="number" id="cpH" min="30" step="1" required></label>
-    </div>
-    <p class="note" id="cpMsg"></p>
-    <h3>Saved presets</h3>
-    <div id="cpList" class="preset-list"></div>
-    <div class="modal-actions">
-      <button type="button" class="btn alt" id="cpCancel">Cancel</button>
-      <button type="submit" class="btn">Save preset</button>
-    </div>
-  </form>
-</dialog>
-<script is:inline src="/script.js"></script>
-<script is:inline src="/tool-panel.js"></script>
-</body>
+    <head>
+        <!-- Meter Mark route studio, version 2.1.0, 29 Nov 2026 -->
+        <meta charset="utf-8" />
+        <meta name="version" content="2.1.0" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Meter Mark route studio</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@700;800&display=swap"
+            rel="stylesheet"
+        />
+        <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css"
+        />
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+        <link rel="stylesheet" href="/style.css" />
+    </head>
+    <body>
+        <header>
+            <h1>
+                METER <i>MARK</i> route studio
+            </h1>
+            <p>GPX in. Print-ready 3MF and a matching map out.</p>
+            <span class="ver">Version 2.1.0 · 29 Nov 2026</span>
+        </header>
+        <div class="app-shell">
+            <nav class="tool-rail" id="toolRail" aria-label="Studio tools">
+                <button
+                    class="rail-toggle"
+                    id="railToggle"
+                    type="button"
+                    aria-expanded="false"
+                    aria-label="Expand tools"
+                    title="Expand tools"
+                >
+                    <span class="rail-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M9 6l6 6-6 6" />
+                        </svg>
+                    </span>
+                    <span class="rail-label">Tools</span>
+                </button>
+                <button
+                    class="rail-tool"
+                    type="button"
+                    data-tool="GPX2Route3D"
+                    aria-current="page"
+                    title="GPX2Route3D"
+                >
+                    <span class="rail-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="6" cy="18" r="2" />
+                            <circle cx="18" cy="6" r="2" />
+                            <path d="M6 16V10a4 4 0 0 1 4-4h6" />
+                        </svg>
+                    </span>
+                    <span class="rail-label">GPX2Route3D</span>
+                </button>
+                <button
+                    class="rail-tool"
+                    type="button"
+                    data-tool="backgroundRemoval"
+                    title="Background removal"
+                >
+                    <span class="rail-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <rect x="3" y="3" width="18" height="18" rx="2" />
+                            <path d="M3 15l5-5 4 4 3-3 6 6M16 3h5v5" />
+                        </svg>
+                    </span>
+                    <span class="rail-label">Background removal</span>
+                </button>
+            </nav>
+            <main id="studioMain">
+                <div class="tool-view" data-tool-view="GPX2Route3D">
+                    <section class="stage">
+                        <div class="wrap">
+                            <div class="dimx" id="dx">
+                                297 mm
+                            </div>
+                            <div></div>
+                            <canvas id="cv" width="1000" height="707"></canvas>
+                            <div class="dimy" id="dy">
+                                210 mm
+                            </div>
+                        </div>
+                        <div id="msg">
+                            Search for a race venue or load a GPX file. Drag the
+                            map to adjust the print area.
+                        </div>
+                        <button
+                            class="btn alt"
+                            id="resetPan"
+                            type="button"
+                            style="margin-top:8px"
+                        >
+                            Reset map position
+                        </button>
+                        <dl id="stats"></dl>
+                    </section>
+                    <aside>
+                        <section>
+                            <label class="drop" id="drop">
+                                <input type="file" id="file" accept=".gpx" />
+                                <b id="fname">Choose a GPX file</b>
+                                <span>or drop your Strava export here</span>
+                            </label>
+                            <div
+                                id="det"
+                                class="note"
+                                style="margin-top:8px"
+                            ></div>
+                        </section>
+                        <section>
+                            <h2>Race venue</h2>
+                            <div class="srch">
+                                <input
+                                    type="text"
+                                    id="q"
+                                    placeholder="e.g. Cubbon Park, Bengaluru"
+                                    style="font:inherit;padding:7px 9px;border:1px solid var(--bd);border-radius:6px"
+                                />
+                                <button id="go">Find</button>
+                            </div>
+                            <ul id="res"></ul>
+                            <div class="grid2">
+                                <label class="f">
+                                    Map framing
+                                    <select id="fr">
+                                        <option value="fit">
+                                            Fit to route
+                                        </option>
+                                        <option value="venue">
+                                            Venue area
+                                        </option>
+                                    </select>
+                                </label>
+                                <label class="f">
+                                    Venue width (km)
+                                    <input
+                                        type="number"
+                                        id="gw"
+                                        value="5"
+                                        min="0.2"
+                                        step="0.5"
+                                    />
+                                </label>
+                            </div>
+                        </section>
+                        <section>
+                            <h2>Size and scale</h2>
+                            <label class="f">
+                                Map size preset
+                                <select id="preset">
+                                    <option value="a4-landscape" selected>
+                                        A4 landscape (297 × 210 mm)
+                                    </option>
+                                    <option value="a4-portrait">
+                                        A4 portrait (210 × 297 mm)
+                                    </option>
+                                </select>
+                            </label>
+                            <button
+                                type="button"
+                                class="btn alt preset-add"
+                                id="savePreset"
+                            >
+                                Create / save / delete custom presets…
+                            </button>
+                            <input type="hidden" id="W" value="297" />
+                            <input type="hidden" id="H" value="210" />
+                            <div class="grid2">
+                                <label class="f">
+                                    Margin (mm)
+                                    <input
+                                        type="number"
+                                        id="M"
+                                        value="12"
+                                        min="0"
+                                        step="1"
+                                    />
+                                </label>
+                                <label class="f">
+                                    Image resolution
+                                    <select id="dpi">
+                                        <option>150</option>
+                                        <option selected>300</option>
+                                        <option>600</option>
+                                    </select>
+                                </label>
+                                <label class="f">
+                                    Route width (mm)
+                                    <input
+                                        type="number"
+                                        id="LW"
+                                        value="2"
+                                        min="0.4"
+                                        step="0.1"
+                                    />
+                                </label>
+                                <label class="f">
+                                    Route height (mm)
+                                    <input
+                                        type="number"
+                                        id="RH"
+                                        value="2"
+                                        min="0.4"
+                                        step="0.1"
+                                    />
+                                </label>
+                            </div>
+                        </section>
+                        <section>
+                            <h2>Map view</h2>
+                            <div class="seg" id="styles">
+                                <button data-s="light" aria-pressed="true">
+                                    Light
+                                </button>
+                                <button data-s="dark" aria-pressed="false">
+                                    Dark
+                                </button>
+                                <button data-s="blue" aria-pressed="false">
+                                    Deep blue
+                                </button>
+                                <button data-s="sat" aria-pressed="false">
+                                    Satellite
+                                </button>
+                                <button data-s="streets" aria-pressed="false">
+                                    Streets
+                                </button>
+                            </div>
+                        </section>
+                        <section>
+                            <label class="chk">
+                                <input type="checkbox" id="ovl" checked /> Show
+                                dimensions on preview
+                            </label>
+                            <label class="chk">
+                                <input type="checkbox" id="rte" checked /> Draw
+                                route on exported image
+                            </label>
+                            <label class="chk">
+                                <input type="checkbox" id="mk" /> Show start/end
+                                dots on route
+                            </label>
+                        </section>
+                        <section class="btns">
+                            <button class="btn" id="dlPng" disabled>
+                                Download map image (PNG)
+                            </button>
+                            <button class="btn alt" id="dl3mf" disabled>
+                                Download 3D route (3MF)
+                            </button>
+                            <button class="btn alt" id="dlRoute" disabled>
+                                Download route only, transparent (PNG)
+                            </button>
+                            <button class="btn alt" id="dlGrey" disabled>
+                                Download map with grey route (PNG)
+                            </button>
+                            <label class="chk" style="font-size:13px">
+                                Grey route colour{" "}
+                                <input type="color" id="gc" value="#C9C9C9" />
+                            </label>
+                        </section>
+                        <p class="note">
+                            Venue search uses OpenStreetMap Nominatim, one
+                            request per search. Maps load from the internet, so
+                            open this file while online. Attribution is included
+                            in the map preview and exported map images; keep it
+                            visible on any published design.
+                        </p>
+                        <details class="credits">
+                            <summary>Credits &amp; licenses</summary>
+                            <ul>
+                                <li>
+                                    <a
+                                        href="https://openfreemap.org"
+                                        target="_blank"
+                                        rel="noopener"
+                                    >
+                                        OpenFreeMap
+                                    </a>{" "}
+                                    (MIT) — map tiles and styles.
+                                </li>
+                                <li>
+                                    <a
+                                        href="https://www.openmaptiles.org/"
+                                        target="_blank"
+                                        rel="noopener"
+                                    >
+                                        OpenMapTiles
+                                    </a>{" "}
+                                    — map schema.
+                                </li>
+                                <li>
+                                    Map data ©{" "}
+                                    <a
+                                        href="https://www.openstreetmap.org/copyright"
+                                        target="_blank"
+                                        rel="noopener"
+                                    >
+                                        OpenStreetMap
+                                    </a>{" "}
+                                    contributors, available under the Open
+                                    Database License (ODbL).
+                                </li>
+                                <li>
+                                    <a
+                                        href="https://maplibre.org/"
+                                        target="_blank"
+                                        rel="noopener"
+                                    >
+                                        MapLibre GL JS
+                                    </a>{" "}
+                                    (BSD-3-Clause) — map rendering.
+                                </li>
+                                <li>
+                                    <a
+                                        href="https://stuk.github.io/jszip/"
+                                        target="_blank"
+                                        rel="noopener"
+                                    >
+                                        JSZip
+                                    </a>{" "}
+                                    (MIT or GPLv3) — 3MF packaging.
+                                </li>
+                                <li>
+                                    Satellite:{" "}
+                                    <a
+                                        href="https://goto.arcgisonline.com/maps/World_Imagery"
+                                        target="_blank"
+                                        rel="noopener"
+                                    >
+                                        Esri World Imagery
+                                    </a>{" "}
+                                    — Source: Esri, Vantor, Earthstar
+                                    Geographics, and the GIS User Community.
+                                    Fallback:{" "}
+                                    <a
+                                        href="https://s2maps.eu/"
+                                        target="_blank"
+                                        rel="noopener"
+                                    >
+                                        Sentinel-2 cloudless
+                                    </a>{" "}
+                                    by EOX (CC BY 4.0), contains modified
+                                    Copernicus Sentinel data.
+                                </li>
+                                <li>
+                                    Geocoding:{" "}
+                                    <a
+                                        href="https://nominatim.org/"
+                                        target="_blank"
+                                        rel="noopener"
+                                    >
+                                        Nominatim
+                                    </a>{" "}
+                                    using OpenStreetMap data.
+                                </li>
+                            </ul>
+                        </details>
+                    </aside>
+                </div>
+                <div
+                    class="tool-view"
+                    data-tool-view="backgroundRemoval"
+                    hidden
+                >
+                    <section class="stage" id="bgStage">
+                        <label class="drop" id="bgDrop">
+                            <input type="file" id="bgFile" accept="image/*" />
+                            <b id="bgFname">Choose an image</b>
+                            <span>PNG, JPEG or WebP · up to 20 MB</span>
+                        </label>
+                        <div
+                            class="bg-preview checker"
+                            id="bgPreviewWrap"
+                            hidden
+                        >
+                            <img
+                                id="bgPreview"
+                                alt="Background removal preview"
+                            />
+                        </div>
+                        <div class="bg-msg" id="bgMsg">
+                            Choose an image to remove its background.
+                        </div>
+                        <button
+                            class="btn"
+                            id="bgDownload"
+                            type="button"
+                            disabled
+                        >
+                            Download transparent PNG
+                        </button>
+                    </section>
+                    <aside>
+                        <section>
+                            <h2>Background removal</h2>
+                            <p class="note">
+                                The Python backend removes the background with
+                                U2Net and returns a transparent PNG. The first
+                                request downloads the model (~176 MB).
+                            </p>
+                        </section>
+                        <section>
+                            <h2>Output</h2>
+                            <p class="note">
+                                The checkerboard shows transparency. Download
+                                saves the full-resolution result.
+                            </p>
+                        </section>
+                        <details class="credits">
+                            <summary>Credits &amp; licenses</summary>
+                            <ul>
+                                <li>
+                                    <a
+                                        href="https://github.com/danielgatis/rembg"
+                                        target="_blank"
+                                        rel="noopener"
+                                    >
+                                        rembg
+                                    </a>{" "}
+                                    (MIT) — background removal library and model
+                                    runner.
+                                </li>
+                                <li>
+                                    <a
+                                        href="https://github.com/xuebinqin/U-2-Net"
+                                        target="_blank"
+                                        rel="noopener"
+                                    >
+                                        U2-Net
+                                    </a>{" "}
+                                    (Apache-2.0) — model weights by Xuebin Qin
+                                    et al., downloaded on first use.
+                                </li>
+                                <li>
+                                    <a
+                                        href="https://onnxruntime.ai"
+                                        target="_blank"
+                                        rel="noopener"
+                                    >
+                                        ONNX Runtime
+                                    </a>{" "}
+                                    (MIT) — local model inference.
+                                </li>
+                                <li>
+                                    <a
+                                        href="https://python-pillow.github.io"
+                                        target="_blank"
+                                        rel="noopener"
+                                    >
+                                        Pillow
+                                    </a>{" "}
+                                    (MIT-CMU) — image decoding and PNG encoding.
+                                </li>
+                                <li>
+                                    <a
+                                        href="https://numpy.org"
+                                        target="_blank"
+                                        rel="noopener"
+                                    >
+                                        NumPy
+                                    </a>{" "}
+                                    (BSD-3-Clause and bundled component
+                                    licenses) — array processing.
+                                </li>
+                                <li>
+                                    <a
+                                        href="https://scikit-image.org"
+                                        target="_blank"
+                                        rel="noopener"
+                                    >
+                                        scikit-image
+                                    </a>{" "}
+                                    (BSD-3-Clause) — image processing helpers.
+                                </li>
+                                <li>
+                                    <a
+                                        href="https://pymatting.github.io"
+                                        target="_blank"
+                                        rel="noopener"
+                                    >
+                                        PyMatting
+                                    </a>{" "}
+                                    (MIT) — alpha matting helpers.
+                                </li>
+                                <li>
+                                    <a
+                                        href="https://github.com/opencv/opencv-python"
+                                        target="_blank"
+                                        rel="noopener"
+                                    >
+                                        OpenCV Python
+                                    </a>{" "}
+                                    (Apache-2.0) — image operations.
+                                </li>
+                                <li>
+                                    <a
+                                        href="https://github.com/fastapi/fastapi"
+                                        target="_blank"
+                                        rel="noopener"
+                                    >
+                                        FastAPI
+                                    </a>{" "}
+                                    (MIT),{" "}
+                                    <a
+                                        href="https://uvicorn.dev"
+                                        target="_blank"
+                                        rel="noopener"
+                                    >
+                                        Uvicorn
+                                    </a>{" "}
+                                    (BSD-3-Clause) and{" "}
+                                    <a
+                                        href="https://github.com/Kludex/python-multipart"
+                                        target="_blank"
+                                        rel="noopener"
+                                    >
+                                        python-multipart
+                                    </a>{" "}
+                                    (Apache-2.0) — API server and upload
+                                    handling.
+                                </li>
+                            </ul>
+                        </details>
+                    </aside>
+                </div>
+            </main>
+        </div>
+        <dialog id="presetDialog" class="modal">
+            <form id="cpForm">
+                <h2>Custom map size presets</h2>
+                <p class="note">
+                    Choose a saved size from the dropdown. Use this dialog to
+                    add, update or delete custom presets.
+                </p>
+                <label class="f">
+                    Preset name
+                    <input
+                        type="text"
+                        id="cpName"
+                        maxlength="40"
+                        placeholder="e.g. A5 landscape"
+                        required
+                    />
+                </label>
+                <div class="grid2">
+                    <label class="f">
+                        Width (mm)
+                        <input
+                            type="number"
+                            id="cpW"
+                            min="30"
+                            step="1"
+                            required
+                        />
+                    </label>
+                    <label class="f">
+                        Height (mm)
+                        <input
+                            type="number"
+                            id="cpH"
+                            min="30"
+                            step="1"
+                            required
+                        />
+                    </label>
+                </div>
+                <p class="note" id="cpMsg"></p>
+                <h3>Saved presets</h3>
+                <div id="cpList" class="preset-list"></div>
+                <div class="modal-actions">
+                    <button type="button" class="btn alt" id="cpCancel">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn">
+                        Save preset
+                    </button>
+                </div>
+            </form>
+        </dialog>
+        <script is:inline src="/script.js"></script>
+        <script is:inline src="/tool-panel.js"></script>
+    </body>
 </html>
-

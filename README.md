@@ -1,6 +1,6 @@
 # Meter Mark route studio
 
-Astro studio with two tools: `gpx23dRoute` (browser-only GPX-to-3D route workflow) and `backgroundRemoval` (Python/rembg API). New tools can be added to the left tool rail and to the backend routers.
+Astro studio with two tools: `GPX2Route3D` (browser-only GPX-to-3D route workflow) and `backgroundRemoval` (Python/rembg API). New tools can be added to the left tool rail and to the backend routers.
 
 ## Project structure
 

@@ -28,17 +28,21 @@
   function setExpanded(expanded) {
     rail.classList.toggle("expanded", expanded);
     toggle.setAttribute("aria-expanded", String(expanded));
-    toggle.setAttribute("aria-label", expanded ? "Collapse tools" : "Expand tools");
+    toggle.setAttribute(
+      "aria-label",
+      expanded ? "Collapse tools" : "Expand tools",
+    );
     toggle.title = expanded ? "Collapse tools" : "Expand tools";
     document.body.classList.toggle("rail-open", expanded && mobile());
     store(expandedKey, expanded ? "1" : "0");
   }
 
   function setTool(tool) {
-    if (!["gpx23dRoute", "backgroundRemoval"].includes(tool)) return;
+    if (!["GPX2Route3D", "backgroundRemoval"].includes(tool)) return;
     views.forEach((view) => (view.hidden = view.dataset.toolView !== tool));
     tools.forEach((button) => {
-      if (button.dataset.tool === tool) button.setAttribute("aria-current", "page");
+      if (button.dataset.tool === tool)
+        button.setAttribute("aria-current", "page");
       else button.removeAttribute("aria-current");
     });
     studioMain.dataset.activeTool = tool;
@@ -46,12 +50,17 @@
     if (mobile()) setExpanded(false);
   }
 
-  toggle.addEventListener("click", () => setExpanded(!rail.classList.contains("expanded")));
+  toggle.addEventListener("click", () =>
+    setExpanded(!rail.classList.contains("expanded")),
+  );
   tools.forEach((button) =>
     button.addEventListener("click", () => setTool(button.dataset.tool)),
   );
   document.body.addEventListener("click", (event) => {
-    if (document.body.classList.contains("rail-open") && !rail.contains(event.target)) {
+    if (
+      document.body.classList.contains("rail-open") &&
+      !rail.contains(event.target)
+    ) {
       setExpanded(false);
     }
   });
@@ -59,7 +68,7 @@
     document.body.classList.remove("rail-open");
   });
   setExpanded(stored(expandedKey) === "1");
-  setTool(stored(toolKey) || "gpx23dRoute");
+  setTool(stored(toolKey) || "GPX2Route3D");
 })();
 
 (() => {
@@ -129,7 +138,10 @@
     const form = new FormData();
     form.append("file", file, file.name);
     try {
-      const response = await fetch("/api/remove-background", { method: "POST", body: form });
+      const response = await fetch("/api/remove-background", {
+        method: "POST",
+        body: form,
+      });
       const blob = await response.blob();
       if (!response.ok) {
         let detail = "";
@@ -170,7 +182,9 @@
       drop.classList.remove("on");
     }),
   );
-  drop.addEventListener("drop", (event) => process(event.dataTransfer.files[0]));
+  drop.addEventListener("drop", (event) =>
+    process(event.dataTransfer.files[0]),
+  );
   download.addEventListener("click", () => {
     if (!resultUrl) return;
     const link = document.createElement("a");
