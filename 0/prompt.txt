@@ -1,0 +1,1 @@
+can we benchmark our background removal with market tools like remove.bg
