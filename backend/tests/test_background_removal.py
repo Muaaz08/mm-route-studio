@@ -17,9 +17,10 @@ def png_bytes(size: tuple[int, int] = (8, 8)) -> bytes:
 
 
 def test_health() -> None:
-    response = client.get("/api/health")
-    assert response.status_code == 200
-    assert response.json() == {"status": "ok"}
+    for path in ("/health", "/api/health"):
+        response = client.get(path)
+        assert response.status_code == 200
+        assert response.json() == {"status": "ok"}
 
 
 def test_remove_background(monkeypatch) -> None:

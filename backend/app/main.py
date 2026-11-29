@@ -13,6 +13,7 @@ app.add_middleware(
 app.include_router(background_removal.router)
 
 
+@app.get("/health")
 @app.get("/api/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
