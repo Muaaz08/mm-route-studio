@@ -1,0 +1,1 @@
+on the background removal ui - strech the layout to fit the screen for the image part on the left and text on right align to the top
