@@ -2,6 +2,7 @@
   "use strict";
   const byId = (id) => document.getElementById(id);
   const rail = byId("toolRail");
+  const studioMain = byId("studioMain");
   const toggle = byId("railToggle");
   const tools = [...rail.querySelectorAll("[data-tool]")];
   const views = [...document.querySelectorAll("[data-tool-view]")];
@@ -40,6 +41,7 @@
       if (button.dataset.tool === tool) button.setAttribute("aria-current", "page");
       else button.removeAttribute("aria-current");
     });
+    studioMain.dataset.activeTool = tool;
     store(toolKey, tool);
     if (mobile()) setExpanded(false);
   }
@@ -67,6 +69,7 @@
   const drop = byId("bgDrop");
   const fname = byId("bgFname");
   const message = byId("bgMsg");
+  const stage = byId("bgStage");
   const wrap = byId("bgPreviewWrap");
   const preview = byId("bgPreview");
   const download = byId("bgDownload");
@@ -94,6 +97,7 @@
   function show(url) {
     preview.src = url;
     wrap.hidden = false;
+    stage.classList.add("has-image");
   }
 
   function resultFilename(response, file) {
