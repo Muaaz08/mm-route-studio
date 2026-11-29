@@ -1,0 +1,15 @@
+{
+  "tool_use_id": "chatcmpl-tool-9487fad85a07aa4c",
+  "agent_id": "ses_dd9bee1adffeZ32StHHgjNhLnv",
+  "subagent_type": "explore",
+  "task_description": "Map GPX to 3MF flow",
+  "token_usage": {
+    "input_tokens": 44625,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 262656,
+    "output_tokens": 4049,
+    "api_call_count": 10
+  },
+  "started_at": "2026-11-29T13:12:11.533+05:30",
+  "completed_at": "2026-11-29T13:14:09.114567+05:30"
+}
